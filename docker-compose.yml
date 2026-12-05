@@ -1,0 +1,15 @@
+services:
+  financesite:
+    build: .
+    container_name: financesite
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - financesite-data:/app/data/local
+    restart: unless-stopped
+
+volumes:
+  financesite-data:
