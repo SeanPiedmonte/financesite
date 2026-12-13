@@ -8,6 +8,7 @@ CREATE TYPE transaction_category AS ENUM ('Merchandise',
 
 CREATE TABLE BankAccounts (
     AccountID SERIAL PRIMARY KEY,
+    PlaidID INTEGER NOT NULL,
     InstitutionName varchar(255) NOT NULL,
     AccountType acc_type NOT NULL,
     Balance INTEGER NOT NULL
@@ -15,6 +16,7 @@ CREATE TABLE BankAccounts (
 
 CREATE TABLE Assets (
     AssetID SERIAL PRIMARY KEY,
+    PlaidID INTEGER NOT NULL,
     AssetType asset_type NOT NULL,
     TotalValue INTEGER NOT NULL,
     PurchasePrice INTEGER NOT NULL,
@@ -24,6 +26,7 @@ CREATE TABLE Assets (
 
 CREATE TABLE Liabilities (
     LiabilityID SERIAL PRIMARY KEY,
+    PlaidID INTEGER NOT NULL,
     LiabilityType liability_type NOT NULL,
     Value INTEGER NOT NULL,
     Lender varchar(50)
@@ -31,6 +34,7 @@ CREATE TABLE Liabilities (
 
 CREATE TABLE Transactions (
     TransactionID SERIAL PRIMARY KEY,
+    PlaidID INTEGER NOT NULL,
     Category transaction_category NOT NULL,
     Value INTEGER NOT NULL,
     Vendor varchar(255),
