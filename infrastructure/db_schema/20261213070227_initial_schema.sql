@@ -38,12 +38,10 @@ CREATE TABLE Transactions (
 );
 
 -- +goose Down
--- pgls-ignore-start lint/safety/banDropTable: down migration reverses the up
 DROP TABLE IF EXISTS Transactions;
 DROP TABLE IF EXISTS Liabilities;
 DROP TABLE IF EXISTS Assets;
 DROP TABLE IF EXISTS BankAccounts;
--- pgls-ignore-end lint/safety/banDropTable
 
 DROP TYPE IF EXISTS transaction_category;
 DROP TYPE IF EXISTS liability_type;
