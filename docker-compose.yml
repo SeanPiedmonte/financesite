@@ -1,0 +1,65 @@
+# Local development and demo stack.
+#
+#   docker compose up --build        start everything
+#   docker compose run --rm migrate status|down|redo
+#   docker compose down -v           stop and delete the database volume
+#
+# Defaults are local-only. Override any of them in a .env file next to this one:
+#   POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB
+#   DB_PORT (host port for Postgres, default 5433 so it doesn't clash with a
+#   local Postgres on 5432), BACKEND_PORT (8080), FRONTEND_PORT (5173)
+# The frontend currently calls http://localhost:8080, so keep BACKEND_PORT=8080
+# unless you change that.
+
+name: financesite
+
+x-db-url: &db-url postgres://${POSTGRES_USER:-financesite}:${POSTGRES_PASSWORD:-financesite}@db:5432/${POSTGRES_DB:-financesite}?sslmode=disable
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-financesite}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-financesite}
+      POSTGRES_DB: ${POSTGRES_DB:-financesite}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  migrate:
+    build: ./infrastructure
+    environment:
+      GOOSE_DBSTRING: *db-url
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    build: ./backend
+    env_file:
+      - path: .env.dev
+        required: false
+    environment:
+      DATABASE_URL: *db-url
+      LISTEN_ADDR: ":8080"
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"os"
 	"financesite/main/api/handler"
 )
 
@@ -17,9 +18,15 @@ func main() {
 	mux.HandleFunc("PUT /api/expenses", handler.Put)
 	mux.HandleFunc("DELETE /api/expenses", handler.Del)
 
-	fmt.Println("Listening on :8080...")
-	
-    err := http.ListenAndServe("localhost:8080", mux)
+	// LISTEN_ADDR lets Docker listen on all interfaces (":8080");
+	// running locally keeps the old localhost-only default.
+	addr := os.Getenv("LISTEN_ADDR")
+	if addr == "" {
+		addr = "localhost:8080"
+	}
+	fmt.Println("Listening on " + addr + "...")
+
+    err := http.ListenAndServe(addr, mux)
     if err != nil {
         fmt.Println(err)
     }
